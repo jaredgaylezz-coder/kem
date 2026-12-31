@@ -1,0 +1,855 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Surprise For My Cousin 🌸</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #ff9ecb, #a83f75 55%, #3c1532);
+    color: white;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #ffc1df;
+    animation: twinkle 2s infinite alternate;
+}
+
+.container {
+    min-height: 100vh;
+    padding: 30px 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+.card {
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+    padding: 35px 24px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 27px;
+    background: rgba(92, 28, 62, .8);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 45px rgba(255, 174, 215, .2);
+    animation: appear 1s ease;
+}
+
+.top {
+    color: #ffd5e9;
+    font-size: 11px;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: #ffe0ed;
+    font-size: clamp(30px, 8vw, 45px);
+    text-shadow: 0 0 20px #ff8fc4;
+}
+
+.year {
+    font-size: 75px;
+    font-weight: bold;
+    letter-spacing: 7px;
+    margin: 8px 0;
+    text-shadow: 0 0 25px #ffb5d7;
+}
+
+.subtitle {
+    color: #ffe1ef;
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 15px 0 25px;
+}
+
+button {
+    padding: 14px 27px;
+    border: none;
+    border-radius: 35px;
+    background: linear-gradient(135deg, #ffe0ed, #ff9fc9);
+    color: #702444;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .3s;
+    box-shadow: 0 0 20px rgba(255, 174, 215, .3);
+}
+
+button:hover {
+    transform: translateY(-4px);
+    background: #fff;
+    box-shadow: 0 0 25px #ffadd0;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.stage {
+    display: none;
+    animation: reveal 1s ease;
+}
+
+.stage.active {
+    display: block;
+}
+
+.stage-title {
+    font-size: 26px;
+    color: #ffd3e7;
+    margin-bottom: 12px;
+}
+
+.stage-description {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #ffe1ef;
+    margin-bottom: 25px;
+}
+
+.next-button {
+    margin-top: 25px;
+}
+
+.flower-area {
+    height: 270px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.flower {
+    position: relative;
+    width: 190px;
+    height: 210px;
+}
+
+.stem {
+    position: absolute;
+    width: 8px;
+    height: 0;
+    background: linear-gradient(#a4dc94, #388d62);
+    border-radius: 10px;
+    bottom: 10px;
+    left: 91px;
+    transform-origin: bottom;
+    transform: rotate(-4deg);
+    transition: height 2s ease;
+}
+
+.leaf {
+    position: absolute;
+    width: 48px;
+    height: 22px;
+    background: #6fbb83;
+    border-radius: 100% 0 100% 0;
+    opacity: 0;
+    bottom: 80px;
+    left: 42px;
+    transform: rotate(20deg) scale(0);
+    transition: 1s 1s;
+}
+
+.leaf.right {
+    left: 95px;
+    bottom: 110px;
+    transform: rotate(70deg) scale(0);
+}
+
+.flower-center {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, #fff0a9, #e7a94c);
+    border-radius: 50%;
+    top: 52px;
+    left: 75px;
+    z-index: 3;
+    transform: scale(0);
+    transition: .8s 1.8s;
+    box-shadow: 0 0 25px #ffe1a5;
+}
+
+.petal {
+    position: absolute;
+    width: 53px;
+    height: 78px;
+    background: linear-gradient(145deg, #ffe0ee, #f47eaf 60%, #c53d79);
+    border-radius: 60% 60% 45% 45%;
+    top: 0;
+    left: 68px;
+    transform-origin: 50% 80%;
+    transform: rotate(var(--angle)) scale(0);
+    opacity: 0;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity .5s;
+    box-shadow: inset -5px -5px 12px rgba(100, 20, 55, .2);
+}
+
+.flower.grow .petal {
+    transform: rotate(var(--angle)) scale(1);
+    opacity: 1;
+}
+
+.flower.grow .stem {
+    height: 150px;
+}
+
+.flower.grow .leaf {
+    opacity: 1;
+    transform: rotate(20deg) scale(1);
+}
+
+.flower.grow .leaf.right {
+    transform: rotate(70deg) scale(1);
+}
+
+.flower.grow .flower-center {
+    transform: scale(1);
+}
+
+.flower-glow {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    background: #ff80bb;
+    filter: blur(65px);
+    opacity: 0;
+    transition: 2s;
+}
+
+.flower.grow + .flower-glow {
+    opacity: .4;
+}
+
+.teddy-area {
+    padding: 20px 0;
+}
+
+.teddy {
+    font-size: 115px;
+    display: inline-block;
+    animation: teddyBounce 2s infinite ease-in-out;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,.3));
+}
+
+.teddy-heart {
+    font-size: 35px;
+    animation: heartbeat 1s infinite;
+    margin-top: -12px;
+}
+
+.teddy-message {
+    background: rgba(255, 158, 203, .13);
+    border: 1px solid rgba(255, 210, 230, .3);
+    border-radius: 15px;
+    padding: 18px;
+    margin-top: 20px;
+    color: #ffe1ef;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.letter {
+    text-align: left;
+    padding: 22px;
+    border-radius: 18px;
+    background: rgba(55, 13, 37, .7);
+    border: 1px solid rgba(255, 193, 220, .25);
+}
+
+.letter h3 {
+    color: #ffc5df;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 23px;
+}
+
+.letter p {
+    color: #ffe8f1;
+    font-size: 14px;
+    line-height: 2;
+    margin-bottom: 16px;
+}
+
+.signature {
+    color: #ffc1dc;
+    text-align: right;
+    font-weight: bold;
+    margin-top: 20px;
+    line-height: 1.8;
+}
+
+.final-icon {
+    font-size: 75px;
+    animation: heartbeat 1.5s infinite;
+    margin: 15px 0;
+}
+
+.final-message {
+    color: #ffe1ef;
+    font-size: 15px;
+    line-height: 2;
+    margin: 15px 0;
+}
+
+.footer {
+    color: #f5b9d4;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-top: 30px;
+}
+
+.falling {
+    position: fixed;
+    top: -40px;
+    z-index: 1;
+    pointer-events: none;
+    animation: fall linear forwards;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes twinkle {
+    from { opacity: .2; transform: scale(.6); }
+    to { opacity: 1; transform: scale(1.5); }
+}
+
+@keyframes teddyBounce {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-13px) rotate(4deg); }
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.12); }
+    45% { transform: scale(1); }
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@media(max-width: 450px) {
+    .card {
+        padding: 28px 17px;
+    }
+
+    .year {
+        font-size: 62px;
+    }
+
+    .letter {
+        padding: 18px 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+<div class="card">
+
+    <div id="intro" class="stage active">
+
+        <div class="top">A SPECIAL SURPRISE FOR YOU</div>
+
+        <h1>Happy New Year</h1>
+
+        <div class="year">2027</div>
+
+        <div style="font-size:65px; margin:15px;">🌸</div>
+
+        <p class="subtitle">
+            For my cousin, my karamay, and someone
+            I'm truly thankful for.<br>
+            I prepared a little surprise just for you. 💗
+        </p>
+
+        <button onclick="showStage('flower')">
+            Start Your Surprise ✨
+        </button>
+
+    </div>
+
+    <div id="flower" class="stage">
+
+        <div class="stage-title">A Flower Just For You 🌸</div>
+
+        <p class="stage-description">
+            May your life bloom with happiness,
+            peace, and countless beautiful blessings.
+        </p>
+
+        <div class="flower-area">
+
+            <div class="flower" id="flowerArt">
+
+                <div class="stem"></div>
+                <div class="leaf"></div>
+                <div class="leaf right"></div>
+
+                <div class="petal" style="--angle:0deg"></div>
+                <div class="petal" style="--angle:45deg"></div>
+                <div class="petal" style="--angle:90deg"></div>
+                <div class="petal" style="--angle:135deg"></div>
+                <div class="petal" style="--angle:180deg"></div>
+                <div class="petal" style="--angle:225deg"></div>
+                <div class="petal" style="--angle:270deg"></div>
+                <div class="petal" style="--angle:315deg"></div>
+
+                <div class="flower-center"></div>
+
+            </div>
+
+            <div class="flower-glow"></div>
+
+        </div>
+
+        <button onclick="growFlower()" id="flowerButton">
+            Make Your Flower Bloom 🌷
+        </button>
+
+        <br>
+
+        <button class="next-button" onclick="showStage('teddy')">
+            Next Surprise →
+        </button>
+
+    </div>
+
+    <div id="teddy" class="stage">
+
+        <div class="stage-title">A Little Hug For You 🧸</div>
+
+        <p class="stage-description">
+            A small reminder that your kindness
+            and support are appreciated.
+        </p>
+
+        <div class="teddy-area">
+
+            <div class="teddy">🧸</div>
+            <div class="teddy-heart">💗</div>
+
+            <div class="teddy-message">
+                Here's a little teddy bear and a big
+                virtual hug for you! Thank you for being
+                my karamay, for guiding me whenever
+                I need direction, and for being someone
+                I can count on. You deserve all the
+                happiness in the world.
+            </div>
+
+        </div>
+
+        <button onclick="showStage('letter')" class="next-button">
+            Read My Message 💌
+        </button>
+
+    </div>
+
+    <div id="letter" class="stage">
+
+        <div class="stage-title">A Message From My Heart 💌</div>
+
+        <p class="stage-description">
+            There are things I may not say often,
+            but I truly want you to know them.
+        </p>
+
+        <div class="letter">
+
+            <h3>Dear Cousin, 💗</h3>
+
+            <p>
+                Happy New Year! First of all, I want to
+                express how thankful I am to have you
+                in my life. Thank you for being more
+                than just my cousin. You've also been
+                someone I can turn to, someone who
+                guides me, and someone who becomes
+                my karamay during difficult moments.
+            </p>
+
+            <p>
+                Thank you for every piece of advice,
+                for the guidance you've given me,
+                and for being patient whenever I need
+                someone to help me understand things.
+                Sometimes, your simple words and
+                actions mean more than you realize.
+            </p>
+
+            <p>
+                I truly appreciate how you've been there
+                through different situations. Whether
+                things are going well or life becomes
+                challenging, having someone who
+                understands and supports me makes
+                a big difference.
+            </p>
+
+            <p>
+                I may not always express my gratitude,
+                but please know that I never take
+                your kindness for granted. Every lesson,
+                every reminder, and every moment
+                you've shared with me is something
+                I genuinely value.
+            </p>
+
+            <p>
+                As we welcome 2027, I wish you good
+                health, genuine happiness, success,
+                peace of mind, and endless blessings.
+                I hope all your sacrifices and hard work
+                lead you to the things you've been
+                praying and hoping for.
+            </p>
+
+            <p>
+                May you also receive the same kindness
+                and support that you freely give to
+                others. You deserve people who will
+                appreciate you, understand you, and
+                stand beside you just as you've done
+                for me.
+            </p>
+
+            <p>
+                No matter how busy life gets or how
+                much things change, I'll always be
+                grateful that I have you as my cousin.
+                Thank you for being my guide, my
+                karamay, and one of the people
+                I genuinely appreciate.
+            </p>
+
+            <p>
+                Here's to more memories, more lessons,
+                more laughter, and more beautiful
+                moments together. I hope this year
+                will be kind to you in every possible way.
+            </p>
+
+            <div class="signature">
+                With love and gratitude,<br>
+                Jared Gayle Baay 💗
+            </div>
+
+        </div>
+
+        <button class="next-button" onclick="showStage('final')">
+            One Last Surprise 🎆
+        </button>
+
+    </div>
+
+    <div id="final" class="stage">
+
+        <div class="top">THIS CELEBRATION IS FOR YOU</div>
+
+        <div class="final-icon">💗</div>
+
+        <h1>Here's To 2027!</h1>
+
+        <p class="final-message">
+            May your days be brighter, your heart
+            be lighter, and your dreams become
+            beautiful realities.
+        </p>
+
+        <div style="font-size:45px; margin:20px;">
+            🌸 💗 🌷
+        </div>
+
+        <p class="subtitle">
+            Thank you for being my karamay,
+            for guiding me, and for being part
+            of my journey. I will always be
+            grateful for you.
+        </p>
+
+        <button onclick="celebrate()">
+            Celebrate Our New Year! 🎆
+        </button>
+
+        <div class="footer">
+            FOREVER THANKFUL FOR YOUR KINDNESS
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+const stars = document.getElementById("stars");
+
+for (let i = 0; i < 55; i++) {
+    const star = document.createElement("div");
+    star.className = "star";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 3 + "s";
+    stars.appendChild(star);
+}
+
+let flowerGrown = false;
+
+function growFlower() {
+    if (flowerGrown) return;
+
+    flowerGrown = true;
+
+    document.getElementById("flowerArt").classList.add("grow");
+
+    document.getElementById("flowerButton").textContent =
+        "Your Flower Has Bloomed! 💗";
+
+    for (let i = 0; i < 12; i++) {
+        setTimeout(createFalling, i * 150);
+    }
+}
+
+function showStage(id) {
+    document.querySelectorAll(".stage").forEach(stage => {
+        stage.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    if (id === "final") {
+        startFinale();
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+const decorations = ["🌸", "🌷", "💗", "✨", "🌺", "💕"];
+
+function createFalling() {
+    const item = document.createElement("div");
+
+    item.className = "falling";
+    item.textContent =
+        decorations[Math.floor(Math.random() * decorations.length)];
+
+    item.style.left = Math.random() * 100 + "vw";
+    item.style.fontSize = (Math.random() * 15 + 14) + "px";
+    item.style.animationDuration = (Math.random() * 5 + 7) + "s";
+
+    document.body.appendChild(item);
+
+    setTimeout(() => item.remove(), 13000);
+}
+
+setInterval(createFalling, 1000);
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+let rockets = [];
+let particles = [];
+let finaleStarted = false;
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+function random(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+function launchRocket() {
+    if (rockets.length >= 5) return;
+
+    rockets.push({
+        x: random(30, canvas.width - 30),
+        y: canvas.height,
+        target: random(canvas.height * .15, canvas.height * .55),
+        speed: random(5, 8)
+    });
+}
+
+function explode(x, y) {
+    const colors = [
+        "#ffb8d8",
+        "#ffffff",
+        "#ff83bd",
+        "#ffc4e1",
+        "#ffd8f0",
+        "#f6d28b"
+    ];
+
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    for (let i = 0; i < 48; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = random(1, 4);
+
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color,
+            size: random(1, 2.5)
+        });
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    rockets.forEach((rocket, index) => {
+        rocket.y -= rocket.speed;
+
+        ctx.fillStyle = "#ffd0e5";
+        ctx.beginPath();
+        ctx.arc(rocket.x, rocket.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (rocket.y <= rocket.target) {
+            explode(rocket.x, rocket.y);
+            rockets.splice(index, 1);
+        }
+    });
+
+    particles.forEach((particle, index) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.vy += .025;
+        particle.alpha -= .012;
+
+        ctx.globalAlpha = Math.max(0, particle.alpha);
+        ctx.fillStyle = particle.color;
+
+        ctx.beginPath();
+        ctx.arc(
+            particle.x,
+            particle.y,
+            particle.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        if (particle.alpha <= 0) {
+            particles.splice(index, 1);
+        }
+    });
+
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+setInterval(() => {
+    const finalStage = document.getElementById("final");
+
+    if (finalStage.classList.contains("active")) return;
+
+    if (Math.random() > .45) launchRocket();
+}, 1800);
+
+function startFinale() {
+    if (finaleStarted) return;
+
+    finaleStarted = true;
+
+    for (let i = 0; i < 8; i++) {
+        setTimeout(launchRocket, i * 350);
+    }
+}
+
+function celebrate() {
+    for (let i = 0; i < 15; i++) {
+        setTimeout(launchRocket, i * 250);
+    }
+
+    for (let i = 0; i < 20; i++) {
+        setTimeout(createFalling, i * 120);
+    }
+}
+</script>
+
+</body>
+</html>
+```
